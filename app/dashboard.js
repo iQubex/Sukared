@@ -94,7 +94,7 @@
                     <div class="editor-stack"><div class="editor-host" id="outputEditor"></div><textarea class="editor-fallback" id="outputFallback" spellcheck="false" readonly aria-label="Output code"></textarea><div class="editor-empty-state" id="outputEmptyState" aria-hidden="true"><span class="output-empty-mark"></span><strong>No output yet</strong><span>Run a build to see your protected script here.</span></div><span class="sr-only" id="outputAssist" role="status" aria-live="polite">Output is empty.</span></div>
                 </section>
             </div>
-            <div class="v0-editor-status"><span>Luau</span><span id="workspaceBufferStatus"></span><span class="v0-editor-release">${window.LuavexRelease.name}</span></div>
+            <div class="v0-editor-status"><span>Luau</span><span id="workspaceBufferStatus"></span><span class="v0-editor-release">Luavex ${window.LuavexRelease.liveVersion}</span></div>
             <div class="hosted-slots" id="hostedSlots" hidden><small id="freeSlotState" role="status"></small><button class="text-button" id="refreshSlots" type="button">Refresh</button></div>
             <section class="build-summary" id="buildSummary" hidden></section><section class="inline-error" id="buildError" hidden><strong>Build failed</strong><pre></pre></section>
         </section>`;

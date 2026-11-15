@@ -85,7 +85,8 @@
         const page = document.createElement('div');
         page.className = 'web-landing';
         // Static product copy. Account entry retains the existing workspace/auth flow.
-        const public23 = window.LuavexRelease.version === window.LuavexRelease.upcomingVersion;
+        const { liveVersion, upcomingVersion } = window.LuavexRelease;
+        const published = liveVersion === upcomingVersion;
         page.innerHTML = `
 ${planetMarkup}
 <a class="web-skip" href="#webOverview">Skip to overview</a>
@@ -94,9 +95,9 @@ ${planetMarkup}
 <nav aria-label="Product navigation"><a href="#webArchitecture">Architecture</a><a href="#webWorkflow">Workflow</a><a href="/releases.html">Releases</a></nav>
 <a class="web-nav-entry" href="/#/workspace" data-route>Open workspace <span aria-hidden="true">↗</span></a>
 </header>
-<aside class="web-release-banner web-wrap" aria-label="Release announcement"><span>${public23 ? 'New' : 'Upcoming'}</span><strong>Luavex ${window.LuavexRelease.upcomingVersion} ${public23 ? 'is here' : 'is in development'}</strong><a href="/releases.html">What’s new ↗</a><button type="button" data-dismiss-release aria-label="Dismiss announcement">×</button></aside>
+<aside class="web-release-banner web-wrap" aria-label="Release announcement"><span>${published ? 'New' : 'Upcoming'}</span><strong>Luavex ${window.LuavexRelease.upcomingVersion} ${published ? 'is here' : 'release preview'}</strong><a href="/releases.html">What’s new ↗</a><button type="button" data-dismiss-release aria-label="Dismiss announcement">×</button></aside>
 <section class="web-hero web-wrap" aria-labelledby="webTitle">
-<div class="web-hero-copy"><span class="web-eyebrow"><i></i> ${window.LuavexRelease.name} · Current release</span><h1 id="webTitle">Build in the clear.<br><span>Ship protected.</span></h1><p>Protect your Lua and Luau scripts in one workspace.</p><div class="web-actions"><a class="web-primary" href="/#/workspace" data-route>Open workspace <span aria-hidden="true">↗</span></a><a class="web-secondary" href="#webShowcase">Explore the product <span aria-hidden="true">↓</span></a></div><p class="web-release-note">${window.LuavexRelease.name} <span>Runtime Integrity &amp; Authorization</span></p></div>
+<div class="web-hero-copy"><span class="web-eyebrow"><i></i> ${window.LuavexRelease.name} · ${published ? 'Current release' : 'Release preview'}</span><h1 id="webTitle">Build in the clear.<br><span>Ship protected.</span></h1><p>Protect your Lua and Luau scripts in one workspace.</p><div class="web-actions"><a class="web-primary" href="/#/workspace" data-route>Open workspace <span aria-hidden="true">↗</span></a><a class="web-secondary" href="#webShowcase">Explore the product <span aria-hidden="true">↓</span></a></div><p class="web-release-note">${window.LuavexRelease.name} <span>Online builds use Luavex ${liveVersion}.</span></p></div>
 <div class="web-orbit-label" aria-hidden="true"><span>LUAVEX / ORBITAL SERIES</span><i></i><span>LUA · LUAU</span></div>
 </section>
 <section class="web-showcase web-wrap" id="webShowcase" aria-labelledby="webShowcaseTitle">
@@ -124,7 +125,7 @@ print(greet("Luavex"))</code></pre></div>
       <div class="tour-diagram">${diagram(false)}${diagram(true)}</div>
     </article>
     <article class="showcase-slide" aria-label="3 of 3: My Storage Preview" hidden>
-      <header><span>03 / ${public23 ? 'SCRIPT LIBRARY' : 'COMING IN ' + window.LuavexRelease.upcomingVersion}</span><h3>My Storage${public23 ? '' : ' <small>Preview</small>'}</h3><p>Keep your scripts in one place.</p></header>
+      <header><span>03 / SCRIPT LIBRARY</span><h3>My Storage</h3><p>Keep your scripts in one place.</p></header>
       <div class="showcase-storage tour-storage"><aside><span>Script library</span><strong>Script details</strong></aside><dl><div><dt>Script name</dt><dd>Required when saving</dd></div><div><dt>Source</dt><dd>Original Lua or Luau</dd></div><div><dt>Protected output</dt><dd>Protected build</dd></div></dl></div>
     </article>
   </div>
@@ -148,7 +149,7 @@ print(greet("Luavex"))</code></pre></div>
         page.addEventListener('click', navigateSection);
         const banner = page.querySelectorAll?.('.web-release-banner')[0];
         if (banner) {
-            const key = 'luavex-release-' + window.LuavexRelease.upcomingVersion + (public23 ? '-published' : '-upcoming');
+            const key = 'luavex-release-' + window.LuavexRelease.upcomingVersion + (published ? '-published' : '-upcoming');
             try { banner.hidden = sessionStorage.getItem(key) === '1'; } catch {}
             banner.querySelector('button').addEventListener('click', () => {
                 banner.hidden = true;

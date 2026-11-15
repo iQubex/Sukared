@@ -41,7 +41,7 @@ assert(dashboardSource.includes("outlet.addEventListener('keydown', shortcutList
 assert(dashboardSource.includes("outlet.removeEventListener('keydown', shortcutListener)"));
 assert(dashboardSource.includes('setTimeout(() => finish(null), 3500)'), 'Monaco fallback timeout is missing');
 
-for (const copy of ['window.LuavexRelease.name', 'Current release', 'Upcoming', 'Open workspace']) {
+for (const copy of ['window.LuavexRelease.name', 'Release preview', 'Upcoming', 'Open workspace']) {
     assert(landingSource.includes(copy), 'missing public landing copy: ' + copy);
 }
 assert(!landingSource.includes('setTimeout'), 'public product content must not wait for a boot/typewriter timer');

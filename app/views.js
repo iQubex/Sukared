@@ -231,7 +231,7 @@
     };
 
     const changelog = ({ outlet }) => {
-        const page = el('section', 'content-page page-section changelog-page'); page.append(heading('Release Notes', 'Changelog', `What changed in Luavex. ${window.LuavexRelease.version} is the current release.`));
+        const page = el('section', 'content-page page-section changelog-page'); page.append(heading('Release Notes', 'Changelog', `What changed in Luavex. Luavex ${window.LuavexRelease.liveVersion} is the current online release.`));
         const entries = window.SukaRedChangelog || [];
         const timeline = el('div', 'changelog-list');
         entries.forEach(entry => {
