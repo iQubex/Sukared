@@ -1556,3 +1556,13 @@ html.ambient-paused .web-landing .web-hero-copy,html.ambient-paused .web-landing
 .workspace-protection label { display:inline-flex; gap:.45rem; align-items:center; }
 .workspace-protection fieldset:not([hidden]) { display:flex; flex-wrap:wrap; gap:.65rem; padding:.5rem; border:1px solid #30333c; }
 .workspace-protection select,.workspace-protection button { color:inherit; background:#101218; border:1px solid #30333c; border-radius:6px; padding:.4rem .55rem; }
+.changelog-page .changelog-list { grid-auto-rows:max-content; align-items:start; gap:12px; }
+.changelog-page .changelog-entry {
+    min-height:0; height:auto; align-content:start; gap:12px;
+    padding:clamp(14px,2.4vw,24px); border-radius:10px;
+}
+.changelog-page .changelog-top { flex-wrap:wrap; padding-bottom:10px; }
+.changelog-page .changelog-top h2 { font:650 clamp(1rem,2vw,1.2rem)/1.35 var(--font-ui); }
+.changelog-page .change-group { margin:0; gap:5px; }
+.changelog-page .change-group h3 { font-size:.75rem; color:#9bbbff; }
+.changelog-page .change-group ul { font-size:.875rem; line-height:1.55; gap:4px; color:#d2d7e2; }

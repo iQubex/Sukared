@@ -2,13 +2,24 @@
     'use strict';
     const releases = [
         Object.freeze({
-            version: 'Luavex 2.5 — Protection Profiles',
+            version: 'Luavex 2.5 — A New Era of Protection',
             status: 'Current',
             groups: Object.freeze({
-                'What’s New': Object.freeze([
-                    'Choose a protection profile in the workspace.',
-                    'Save your preferred profile or customize individual protection settings.',
-                    'See the applied profile in completed build details.'
+                'Protection Profiles': Object.freeze([
+                    'Choose Balanced for the standard protection profile, or Velocity for the established packed format and standard VM dispatcher.',
+                    'Fortress adds payload and metadata integrity checks. Phantom varies constants and VM handler layout between builds.',
+                    'Set a preferred profile or edit individual Custom options in the workspace. Completed builds show the profile applied.'
+                ]),
+                'Protection Engine & Compatibility': Object.freeze([
+                    'Bytecode V3 extends the Hybrid VM with build-specific encoding. Balanced, Fortress and Phantom use the new format.',
+                    'Custom can vary constants and VM handlers, add integrity checks, or combine supported adjacent instructions.',
+                    'Hosted builds continue to use signed delivery. Existing 2.3 and 2.4 hosted formats remain supported.'
+                ]),
+                'Discord Pilot': Object.freeze([
+                    'Attach a Lua or Luau file to /obfuscate and choose a script name and protection preset. The bot reports when your daily allowance resets.',
+                    'Browse storage, rename scripts, and confirm deletion. Saved pilot scripts stay in your library until you delete them, subject to storage limits.',
+                    'Generate private, short-lived download links that require the same Discord account and can be used once.',
+                    'The Discord pilot has a separate script library from the production website.'
                 ])
             })
         }),

@@ -116,7 +116,7 @@ for (const routeName of ['workspace', 'dashboard', 'history', 'changelog', 'cred
 }
 assert(html.includes('id="accountSlot"') && html.includes('href="/#/history"'), 'account navigation is missing');
 assert(html.includes('Luavex 2.5') && main.includes('window.LuavexRelease.name'), 'public version is inconsistent');
-assert(/version:\s*'Luavex 2\.5 — Protection Profiles',\s*status:\s*'Current'/.test(changelog), 'current changelog version is missing');
+assert(/version:\s*'Luavex 2\.5 — A New Era of Protection',\s*status:\s*'Current'/.test(changelog), 'current changelog version is missing');
 assert(changelog.includes("version: 'Version 1.8', status: 'Previous'"), 'historical 1.8 changelog entry must remain');
 assert(changelog.includes("version: 'Version 1.7 Beta', status: 'Previous'"), 'historical 1.7 changelog entry must remain');
 assert(html.includes('/assets/luavex-brand.png'), 'Luavex logo asset is not connected');
@@ -125,7 +125,8 @@ assert(changelog.indexOf('Version 1.3') < changelog.indexOf('Version 1.2'), 'cur
 assert(changelog.includes('Versioned Luavex output signature'), 'versioned output signature is missing from the changelog');
 assert(/status:\s*'Current'/.test(changelog), 'current release must not carry a Beta label');
 assert(changelog.includes("status: 'Previous Beta'"), 'older Beta changelog entries must remain intact');
-for (const internalTerm of ['opcode', 'bytecode', 'interpreter', 'upvalue', 'virtualization']) assert(!changelog.toLowerCase().includes(internalTerm), `changelog exposes ${internalTerm}`);
+assert(changelog.includes('Bytecode V3'), 'the released protection format should be named');
+for (const internalTerm of ['opcode', 'interpreter', 'upvalue', 'virtualization']) assert(!changelog.toLowerCase().includes(internalTerm), `changelog exposes ${internalTerm}`);
 assert(!html.includes('ambient-particles'));
 const ui = read('app/ui.js');
 for (const feature of ['Virtualization', 'VM Protection', 'String Protection', 'Constant Protection', 'Integrity Protection', 'Minify Output']) assert(ui.includes(feature), `missing protection feature: ${feature}`);
