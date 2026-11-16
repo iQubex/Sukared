@@ -2,8 +2,19 @@
     'use strict';
     const releases = [
         Object.freeze({
-            version: 'Luavex 2.4 — Performance & Stability Update',
+            version: 'Luavex 2.5 — Protection Profiles',
             status: 'Current',
+            groups: Object.freeze({
+                'What’s New': Object.freeze([
+                    'Choose a protection profile in the workspace.',
+                    'Save your preferred profile or customize individual protection settings.',
+                    'See the applied profile in completed build details.'
+                ])
+            })
+        }),
+        Object.freeze({
+            version: 'Luavex 2.4 — Performance & Stability Update',
+            status: 'Previous',
             groups: Object.freeze({
                 'What’s New': Object.freeze([
                     'Refined protected output with clearer version branding.',

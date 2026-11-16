@@ -1549,3 +1549,10 @@ html.ambient-paused .web-landing .web-hero-copy,html.ambient-paused .web-landing
     .v0-app .site-header { width:auto; grid-column:auto; z-index:90; }
     .v0-app .side-dock > .v0-sidebar-brand { display:flex; flex-shrink:0; align-items:center; }
 }
+.workspace-protection:not([hidden]) {
+    display:flex; flex-wrap:wrap; align-items:center; gap:.65rem 1rem;
+    margin:.5rem 0; padding:.65rem 0;
+}
+.workspace-protection label { display:inline-flex; gap:.45rem; align-items:center; }
+.workspace-protection fieldset:not([hidden]) { display:flex; flex-wrap:wrap; gap:.65rem; padding:.5rem; border:1px solid #30333c; }
+.workspace-protection select,.workspace-protection button { color:inherit; background:#101218; border:1px solid #30333c; border-radius:6px; padding:.4rem .55rem; }

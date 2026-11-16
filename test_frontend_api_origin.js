@@ -9,6 +9,8 @@ async function check(config){
  const requests=[];let click;
  const window={LuavexAuth:{state:{authenticated:true}},SukaRedSettings:{load:()=>({protectionFeatures:{runtimeIntegrity:true}})}};
  const context=vm.createContext({window,location:{hostname:new URL(siteOrigin).hostname,origin:siteOrigin},URL,Blob,AbortController,performance,crypto:require('node:crypto').webcrypto,clearTimeout,
+ protection:{hidden:true},profileLoaded:true,profileSelection:()=>context.selection,
+ profileNames:{balanced:'Balanced',fortress:'Fortress',phantom:'Phantom',velocity:'Velocity',custom:'Custom'},
  fetch:async(url,options)=>{requests.push({url,options});return {ok:true,json:async()=>({})}},
  state:{},naming:false,getInput:()=>context.input,getOutput:()=>null,processing:false,disposed:true,candidate:false,hostedMode:'legacy',full:()=>false,status:{},errorPanel:{},controller:new AbortController(),applyAuth:()=>{},setStatus:()=>{},scheduleIdleStatus:()=>{},terminalStatus:false,statusResetTimer:null,
  obfuscate:{addEventListener:(_,fn)=>{click=fn},setAttribute(){},removeAttribute(){},classList:{add(){},remove(){}}}});
@@ -23,6 +25,14 @@ async function check(config){
   assert.equal(JSON.parse(r.options.body).code,input);assert.equal(JSON.parse(r.options.body).features.runtimeIntegrity,true);
  }
  assert.equal(requests.length,2);
+ for(const profile of ['balanced','fortress','phantom','velocity','custom']){
+  context.protection.hidden=false;
+  context.selection=profile==='custom'?{profile,custom:{bytecodeV3:true,fusion:true}}:{profile};
+  await click();
+  const body=JSON.parse(requests.at(-1).options.body);
+  assert.equal(body.protectionPreset,profile);
+  assert.deepEqual(body.protectionCustom,context.selection.custom);
+ }
 }
 (async()=>{
  await check(fs.readFileSync('app/runtime-config.js','utf8'));await check('');

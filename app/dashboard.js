@@ -6,6 +6,9 @@
         sourceOrigin: 'editor', modified: false, build: null, monacoReady: null, scriptId: null, scriptUpdated: null, scriptName: '', outputName: null
     };
     const apiUrl = () => `${window.LuavexAPI.base}${window.LuavexAPI.paths.obfuscate}`;
+    const profileNames=Object.freeze({balanced:'Balanced',fortress:'Fortress',phantom:'Phantom',velocity:'Velocity',custom:'Custom'});
+    const customFields=Object.freeze({bytecodeV3:'Custom bytecode',diversifyConstants:'Diversify constants',
+        polymorphic:'Vary VM handlers',integrity:'Additional integrity checks',fusion:'Fuse supported instructions'});
     const bytes = value => new Blob([String(value || '')]).size;
     const wellFormed = value => !/[\uD800-\uDFFF]/u.test(value);
     const scriptNameError = value => {
@@ -66,6 +69,7 @@
         container.hidden = false;
         const dl = window.SukaRedUI.el('dl', 'summary-grid');
         const summaryItems = [['Status', 'Completed'], ['Build Time', `${build.processingTimeMs || build.buildTimeMs || 0} ms`], ['Output Size', formatBytes(build.outputBytes)]];
+        if(Object.hasOwn(profileNames,build.profile)) summaryItems.push(['Protection profile',profileNames[build.profile]]);
         summaryItems.forEach(([label, value]) => {
             const item = document.createElement('div'); item.append(window.SukaRedUI.el('dt', '', label), window.SukaRedUI.el('dd', '', value)); dl.append(item);
         });
@@ -134,6 +138,65 @@
         inputFallback.value = state.input; outputFallback.value = state.output; buildSummary(outlet.querySelector('#buildSummary'), state.build);
 
         let processing = false; const controller = new AbortController();
+        const protection=document.createElement('form');
+        protection.className='workspace-protection';
+        protection.hidden=true;
+        protection.innerHTML='<label>Protection profile <select aria-label="Protection profile">'+
+            Object.entries(profileNames).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+
+            '</select></label><fieldset hidden><legend>Custom options</legend>'+
+            Object.entries(customFields).map(([field,label])=>'<label><input type="checkbox" name="'+field+'">'+label+'</label>').join('')+
+            '</fieldset><button type="submit">Save profile</button><small role="status"></small>';
+        outlet.querySelector('.workspace-heading').after(protection);
+        const profileSelect=protection.querySelector('select'), customOptions=protection.querySelector('fieldset');
+        const profileNote=protection.querySelector('[role=status]'), profileSave=protection.querySelector('button');
+        const checkboxes=[...customOptions.querySelectorAll('input')];
+        let profileOwner=null, profileLoaded=false;
+        const syncProfile=()=>{
+            customOptions.hidden=profileSelect.value!=='custom';
+            for(const box of checkboxes.slice(1)){
+                box.disabled=!checkboxes[0].checked;
+                if(box.disabled) box.checked=false;
+            }
+        };
+        const profileSelection=()=>({
+            profile:profileSelect.value,
+            ...(profileSelect.value==='custom'?{custom:Object.fromEntries(checkboxes.map(box=>[box.name,box.checked]))}:{})
+        });
+        protection.addEventListener('change',syncProfile);
+        const loadProfile=async owner=>{
+            profileSelect.disabled=true;
+            profileNote.textContent='Loading profile…';
+            try {
+                const stored=await window.LuavexAPI.request('/scripts/protection-profile',{signal:controller.signal});
+                if(owner!==profileOwner||controller.signal.aborted) return;
+                if(!Object.hasOwn(profileNames,stored.profile)) throw new Error('Invalid profile');
+                profileSelect.value=stored.profile;
+                for(const box of checkboxes) box.checked=stored.custom?.[box.name]??(box.name==='bytecodeV3');
+                syncProfile();
+                profileLoaded=true;
+                profileSelect.disabled=false;
+                profileSave.textContent='Save profile';
+                profileNote.textContent='';
+            } catch {
+                if(owner!==profileOwner||controller.signal.aborted) return;
+                profileSave.textContent='Retry loading';
+                profileNote.textContent='Could not load protection profiles.';
+            }
+            applyAuth(window.LuavexAuth.state);
+        };
+        protection.addEventListener('submit',async event=>{
+            event.preventDefault();
+            if(!profileOwner||processing) return;
+            if(!profileLoaded) {await loadProfile(profileOwner);return;}
+            const owner=profileOwner;
+            profileSave.disabled=true;
+            try {
+                await window.LuavexAPI.request('/scripts/protection-profile',{method:'PATCH',
+                    headers:{'Content-Type':'application/json'},body:JSON.stringify(profileSelection()),signal:controller.signal});
+                if(owner===profileOwner) profileNote.textContent='Profile saved.';
+            } catch {if(owner===profileOwner) profileNote.textContent='Could not save the profile.';}
+            finally {profileSave.disabled=false;}
+        });
         let inputEditor = null; let outputEditor = null; let suppressChange = true; let resizeObserver = null; let dprQuery = null; let disposed = false; let terminalStatus = false;
         const layoutEditors = () => { if (!disposed) { inputEditor?.layout(); outputEditor?.layout(); } };
         const editorWorkspace = outlet.querySelector('#editorWorkspace');
@@ -196,7 +259,8 @@
         const applyAuth = auth => {
             saveButton.hidden = !state.pendingSave;
             const quota = quotaView(auth);
-            const blocked = !auth.authenticated || quota.exhausted || full() || ['checking', 'unavailable'].includes(hostedMode) || Boolean(window.LuavexAPI.configurationError);
+            const blocked = !auth.authenticated || quota.exhausted || full() || ['checking', 'unavailable'].includes(hostedMode) || Boolean(window.LuavexAPI.configurationError)
+                || (!protection.hidden&&!profileLoaded);
             updateDeveloperPanel();
             if (!processing) obfuscate.disabled = blocked;
             hostedSlots.hidden = !auth.authenticated || hostedMode === 'standard';
@@ -232,6 +296,13 @@
         };
         const unsubscribeAuth = window.LuavexAuth.subscribe(auth => {
             const next = auth.authenticated ? auth.account?.id ?? true : null;
+            const nextProfileOwner=auth.protectionProfilesAvailable&&!candidate?next:null;
+            protection.hidden=!nextProfileOwner;
+            if(nextProfileOwner!==profileOwner){
+                profileOwner=nextProfileOwner;
+                profileLoaded=false;
+                if(profileOwner) void loadProfile(profileOwner);
+            }
             if (!candidate && next !== account) {
                 account = next; revision++; slots = null; hostedMode = 'checking';
                 if (next) void refreshSlots();
@@ -283,7 +354,7 @@
         const runBuild = async (intent = null) => {
             if (!window.LuavexAuth.state.authenticated) { window.LuavexAuth.login(); return; }
             if (window.SukaRedDashboard.helpers.quotaView(window.LuavexAuth.state).exhausted) { applyAuth(window.LuavexAuth.state); return; }
-            if (full() || ['checking', 'unavailable'].includes(hostedMode)) return;
+            if (full() || ['checking', 'unavailable'].includes(hostedMode)||(!protection.hidden&&!profileLoaded)) return;
             const code = getInput(); if (!code.trim()) { window.SukaRedUI.toast('Input is empty.', 'warning'); return; } if (processing) return;
             const hosted = hostedMode === 'hosted';
             const automatic = window.LuavexAuth.state.automaticStorage === true;
@@ -299,13 +370,18 @@
                 return;
             }
             const currentSettings = window.SukaRedSettings.load();
+            const selected=protection.hidden?null:profileSelection();
             processing = true; const started = performance.now();
 
             const dismissBuildToast = automatic ? window.SukaRedUI.toast('Building protected output', 'loading') : null;
-            terminalStatus = false; setStatus('RUNNING', 'is-processing'); obfuscate.setAttribute('aria-busy', 'true'); obfuscate.disabled = true; obfuscate.classList.add('is-processing'); errorPanel.hidden = true;
+            terminalStatus = false; setStatus(selected?'Building · '+profileNames[selected.profile]:'RUNNING', 'is-processing'); obfuscate.setAttribute('aria-busy', 'true'); obfuscate.disabled = true; obfuscate.classList.add('is-processing'); errorPanel.hidden = true;
             if (getOutput()) outlet.querySelector('#outputState').textContent = 'Previous output';
             try {
                 const payload = candidate ? { code, bindings: developerPanel && !developerPanel.hidden ? JSON.parse(resourceBindings.value) : {}, build_id: crypto.randomUUID() } : { code, features: currentSettings.protectionFeatures, resourceProtection: true };
+                if(selected){
+                    payload.protectionPreset=selected.profile;
+                    if(selected.custom) payload.protectionCustom=selected.custom;
+                }
                 if (automatic && intent?.target) {
                     payload.scriptId = intent.target.id;
                     payload.scriptUpdated = intent.target.updated;
@@ -334,7 +410,9 @@
                     setStatus('Save failed', 'is-error');
                     errorPanel.hidden = false; errorPanel.querySelector('pre').textContent = data.storage.message;
                 } else {
-                    setStatus(data.storage?.status === 'saved' ? 'Saved' : 'COMPLETE', 'is-completed');
+                    const applied=Object.hasOwn(profileNames,data.build?.profile)?' · '+profileNames[data.build.profile]:'';
+                    setStatus(applied?(data.storage?.status==='saved'?'Saved':'Completed')+applied:
+                        data.storage?.status === 'saved' ? 'Saved' : 'COMPLETE', 'is-completed');
                     window.SukaRedUI.toast(data.storage?.status === 'saved' ? (intent?.target ? 'Script overwritten successfully' : 'Script saved') : 'Build completed', 'success');
                 }
             } catch (error) {
