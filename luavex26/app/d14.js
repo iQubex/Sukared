@@ -205,7 +205,7 @@ async function render({focus=false}={}){
  if(typeof view==="object"){viewer=view;view=viewerMarkup(viewer);}
  root.innerHTML=privateView?shell(view):views.nav()+
   '<main id="main" tabindex="-1" class="public '+(!area||area==="features"?"home":"inner")+'">'+view+
-  '</main><footer>'+views.brand+'<small>LuaVex 2.6 · Local staging</small>'+link("Documentation","docs")+"</footer>";
+  '</main><footer>'+views.brand+'<small>LuaVex 2.6</small>'+link("Documentation","docs")+"</footer>";
  document.title="LuaVex · "+(area==="admin"?"Admin Panel":area==="studio"?userPages.find(([,key])=>key===page)?.[0]??"Dashboard":
    ({signin:"Sign in",pricing:"Pricing",docs:"Documentation",status:"Status",discord:"Discord"}[area]??"Obfuscator"));
  animateHero();
