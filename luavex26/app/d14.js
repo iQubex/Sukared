@@ -4,7 +4,7 @@ import {mount,dispose} from "./editor.js";
 import {adminView} from "./d14-admin.js";
 import {adminBreadcrumb,navigation,toggleGroup,openMenu,closeMenu} from "./d14-navigation.js";
 import {scriptPath,scriptMenu,viewerMarkup,available} from "./d14-source-viewer.js";
-import * as views from "./d14-views.js";
+import * as views from "./d14-views.js?v=b3a542d";
 
 const root=document.querySelector("#app"),dialog=document.querySelector("#modal");
 const userPages=[["Dashboard","overview"],["Obfuscate","obfuscate"],["My Scripts","my-scripts"],
