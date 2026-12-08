@@ -165,7 +165,7 @@ async function dataFor(areaKey,pageKey){
   return views.title("History","View completed and unsuccessful builds.")+views.history(items,false)+pagination(items.length);
  }
  if(!areaKey||areaKey==="features")return views.landing();
- if(areaKey==="signin")return views.auth(session);
+ if(areaKey==="signin")return views.auth(session,new URLSearchParams(location.hash.split("?",2)[1]).get("auth")==="failed");
  if(areaKey==="pricing")return views.pricing((await api("/tiers").catch(()=>null))?.tiers);
  if(areaKey==="status")return views.state(await api("/health").catch(()=>null));
  if(areaKey==="docs")return views.docs();
@@ -182,7 +182,7 @@ async function render({focus=false}={}){
  closeMenu();viewer=null;
  planetCleanup?.();planetCleanup=null;stopScene();dispose();
  applyTheme();
- [area,page="overview"]=location.hash.replace(/^#\/?/,"").split("/");
+ [area,page="overview"]=location.hash.replace(/^#\/?/,"").split("?",1)[0].split("/");
  if(area==="studio"&&page==="earn-credits"){go("studio/daily-credits");return;}
  const privateView=["studio","admin"].includes(area);
  try{session=await api("/session");}catch{session={};}

@@ -36,8 +36,9 @@ export const landing=()=>'<section class="hero dc-hero"><canvas data-scene="hero
   ["Daily credits","Your plan automatically adds credits for builds and extra storage."],
   ["Control script access","Disable a script when it should no longer be delivered."]]
  .map(([name,text])=>"<article><h3>"+name+"</h3><p>"+text+"</p></article>").join("")+"</div></section>";
-export const auth=(session)=>session.production?
+export const auth=(session,failed=false)=>session.production||failed?
  '<section class="auth panel dc-auth">'+title("Sign in","Connect your Discord account to access LuaVex.")+
+ (failed?'<p role="alert">Discord sign-in did not complete. Please try again.</p>':"")+
  '<a class="primary btn" href="/auth/discord">Continue with Discord</a></section>':
  '<section class="auth panel dc-auth">'+title("Sign in","Local development account")+
  (session.operator?'<div class="actions">'+
